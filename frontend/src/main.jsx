@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowRight, Award, BookOpen, Check, Clock3, Crown, Eraser, Lightbulb, Menu,
+  ArrowRight, Award, BookOpen, Check, Clock3, Crown, Eraser, Lightbulb, Menu, Users,
   LogOut, Moon, Pause, Pencil, Play, RotateCcw, Sparkles, Sun, Trophy, Undo2, X,
 } from 'lucide-react'
 import { createConsumer } from '@rails/actioncable'
@@ -9,6 +9,7 @@ import { createPuzzle, DIFFICULTIES, formatTime, isConflict } from './sudoku'
 import { API_BASE, apiFetch } from './api'
 import AuthScreen from './AuthScreen'
 import UiKit from './UiKit'
+import DuelScreen from './DuelScreen'
 import './style.css'
 
 const EMPTY_NOTES = () => Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => []))
@@ -448,12 +449,13 @@ function App() {
   if (accountLoading) return <main className="auth-loading"><span className="brand-mark"><span>9</span><span>×</span><span>9</span></span><p>Восстанавливаем вашу сессию…</p></main>
   if (screen === 'kit') return <UiKit onBack={() => setScreen('game')} user={currentUser} onLogout={logout} theme={theme} onThemeChange={() => setTheme((value) => value === 'dark' ? 'light' : value === 'light' ? 'system' : 'dark')} />
   if (!currentUser) return <AuthScreen onAuthSuccess={selectAccount} onShowKit={() => setScreen('kit')} />
+  if (screen === 'duel') return <DuelScreen user={currentUser} onBack={() => setScreen('game')} />
 
   return (
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="На главную"><span className="brand-mark"><span>9</span><span>×</span><span>9</span></span><span className="brand-name">sudoku<span>club</span></span></a>
-        <nav className="topnav"><a className="nav-link active" href="#game">Игра</a><button className="nav-link" onClick={() => setScreen('kit')}>UI Kit</button><button className="nav-link" onClick={() => setShowLeaderboard(true)}>Таблица лидеров</button><a className="nav-link" href="#how-to-play">Правила</a></nav>
+        <nav className="topnav"><a className="nav-link active" href="#game">Игра</a><button className="nav-link duel-nav-link" onClick={() => setScreen('duel')}><Users size={13} /> Дуэль 1×1</button><button className="nav-link" onClick={() => setScreen('kit')}>UI Kit</button><button className="nav-link" onClick={() => setShowLeaderboard(true)}>Таблица лидеров</button><a className="nav-link" href="#how-to-play">Правила</a></nav>
         <div className="top-actions"><span className={`api-indicator ${apiOnline ? 'online' : ''}`} title={apiOnline ? 'Сохранение подключено' : 'Подключение к серверу'}><span />{apiOnline ? 'Синхронизировано' : 'Сохранение'}</span><span className="user-chip"><i>{currentUser.name?.charAt(0).toUpperCase()}</i><span>{currentUser.name}</span></span><button className="icon-button theme-button" title="Сменить тему" onClick={() => setTheme((value) => value === 'dark' ? 'light' : value === 'light' ? 'system' : 'dark')}>{theme === 'dark' ? <Moon /> : <Sun />}</button><button className="icon-button" title="Выйти" onClick={logout}><LogOut /></button><button className="mobile-menu icon-button" onClick={() => setShowLeaderboard(true)} aria-label="Открыть таблицу"><Menu /></button></div>
       </header>
 
