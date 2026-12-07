@@ -107,6 +107,52 @@ export function createPuzzle(difficulty = 'easy') {
   return { puzzle, solution, board: puzzle.map((row) => [...row]), notes: Array.from({ length: 9 }, () => Array.from({ length: 9 }, () => [])), difficulty, mistakes: 0, elapsedSeconds: 0, completed: false, playerName: '' }
 }
 
+export function findHintTarget(game, row, column) {
+  if (!game?.board || !game?.puzzle || !game?.solution) return null
+
+  if (!game.puzzle[row][column] && game.board[row][column] !== game.solution[row][column]) {
+    return [row, column]
+  }
+
+  for (let currentRow = 0; currentRow < 9; currentRow += 1) {
+    for (let currentColumn = 0; currentColumn < 9; currentColumn += 1) {
+      if (game.board[currentRow][currentColumn] !== game.solution[currentRow][currentColumn]) {
+        return [currentRow, currentColumn]
+      }
+    }
+  }
+
+  return null
+}
+
+export function fillHintCell(game, row, column) {
+  if (!game?.board || game.puzzle[row][column]) return game
+
+  const value = game.solution[row][column]
+  if (!value) return game
+
+  const board = game.board.map((line) => [...line])
+  const notes = game.notes.map((line) => line.map((cell) => [...cell]))
+  board[row][column] = value
+  notes[row][column] = []
+
+  for (let index = 0; index < 9; index += 1) {
+    notes[row][index] = notes[row][index].filter((note) => note !== value)
+    notes[index][column] = notes[index][column].filter((note) => note !== value)
+  }
+
+  const startRow = Math.floor(row / 3) * 3
+  const startColumn = Math.floor(column / 3) * 3
+  for (let currentRow = startRow; currentRow < startRow + 3; currentRow += 1) {
+    for (let currentColumn = startColumn; currentColumn < startColumn + 3; currentColumn += 1) {
+      notes[currentRow][currentColumn] = notes[currentRow][currentColumn].filter((note) => note !== value)
+    }
+  }
+
+  const completed = board.every((line, currentRow) => line.every((cell, currentColumn) => cell === game.solution[currentRow][currentColumn]))
+  return { ...game, board, notes, completed }
+}
+
 export function isConflict(board, row, col) {
   const value = board[row][col]
   if (!value) return false

@@ -5,7 +5,7 @@ import {
   LogOut, Moon, Pause, Pencil, Play, RotateCcw, Sparkles, Sun, Trophy, Undo2, X,
 } from 'lucide-react'
 import { createConsumer } from '@rails/actioncable'
-import { createPuzzle, DIFFICULTIES, formatTime, isConflict } from './sudoku'
+import { createPuzzle, DIFFICULTIES, fillHintCell, findHintTarget, formatTime, isConflict } from './sudoku'
 import { API_BASE, apiFetch } from './api'
 import AuthScreen from './AuthScreen'
 import UiKit from './UiKit'
@@ -337,8 +337,7 @@ function App() {
   const useHint = useCallback(() => {
     const current = gameRef.current
     if (paused || current.completed || current.mistakes >= 3) return
-    const selectedCanFill = !current.puzzle[row][col] && current.board[row][col] !== current.solution[row][col]
-    const target = selectedCanFill ? [row, col] : current.board.flatMap((line, r) => line.map((value, c) => value !== current.solution[r][c] ? [r, c] : null).filter(Boolean))[0]
+    const target = findHintTarget(current, row, col)
     if (!target) return
     const [r, c] = target
     setSelected([r, c])
@@ -346,21 +345,9 @@ function App() {
     const previous = remember(current)
     history.current.past = [...history.current.past.slice(-99), previous]
     history.current.future = []
-    const board = cloneBoard(current.board)
-    const notes = cloneNotes(current.notes)
-    const value = current.solution[r][c]
-    board[r][c] = value
-    notes[r][c] = []
-    for (let index = 0; index < 9; index += 1) {
-      notes[r][index] = notes[r][index].filter((note) => note !== value)
-      notes[index][c] = notes[index][c].filter((note) => note !== value)
-    }
-    const startRow = Math.floor(r / 3) * 3
-    const startCol = Math.floor(c / 3) * 3
-    for (let rr = startRow; rr < startRow + 3; rr += 1) for (let cc = startCol; cc < startCol + 3; cc += 1) notes[rr][cc] = notes[rr][cc].filter((note) => note !== value)
-    const completed = board.every((line, rr) => line.every((cell, cc) => cell === current.solution[rr][cc]))
-    setGame({ ...current, board, notes, completed })
-    if (completed) {
+    const next = fillHintCell(current, r, c)
+    setGame(next)
+    if (next.completed) {
       setPaused(false)
       setShowNameDialog(true)
     }
