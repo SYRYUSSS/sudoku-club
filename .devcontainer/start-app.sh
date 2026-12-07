@@ -4,9 +4,6 @@ set -euo pipefail
 cd /workspace
 
 frontend_origin="http://localhost:5173"
-if [ "${CODESPACES:-false}" = "true" ]; then
-  frontend_origin="https://${CODESPACE_NAME}-5173.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
-fi
 
 export FRONTEND_ORIGIN="$frontend_origin"
 if [ -z "${SECRET_KEY_BASE:-}" ]; then
